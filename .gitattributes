@@ -1,0 +1,5 @@
+# Keep the verified Tableau XML and CSV bytes stable across checkouts.
+*.twb text eol=lf
+*.xml text eol=lf
+*.csv -text
+*.twbx binary

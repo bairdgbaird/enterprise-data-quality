@@ -1,0 +1,16 @@
+rule_id,rule_name,rule_source,business_function,severity,applicability_sql,exception_sql,observed_sql,expected_value
+P01,Property classification missing,property,Property,Medium,1,classification IS NULL OR classification = '',"COALESCE(classification,'(blank)')",Assigned classification
+P02,Rentable area nonpositive,property,Property,High,1,rentable_sqft <= 0,CAST(rentable_sqft AS TEXT),Greater than zero
+P03,Active property certificate missing,property,Property,High,status = 'Active',certificate_date IS NULL,"COALESCE(certificate_date,'(blank)')",Certificate date for active property
+L01,Tenant name missing,leasing,Leasing,Medium,1,tenant_name IS NULL OR tenant_name = '',"COALESCE(tenant_name,'(blank)')",Nonblank tenant name
+L02,Lease dates reversed,leasing,Leasing,High,1,end_date < start_date,start_date || ' / ' || end_date,End date on or after start
+L03,Executed lease unsigned,leasing,Leasing,Critical,status = 'Executed',signed_date IS NULL,"COALESCE(signed_date,'(blank)')",Signature date for executed lease
+A01,Invoice number missing,accounting,Accounting,Medium,1,invoice_number IS NULL,"COALESCE(invoice_number,'(blank)')",Invoice number assigned
+A02,Invoice amount nonpositive,accounting,Accounting,High,1,amount <= 0,CAST(amount AS TEXT),Amount greater than zero
+A03,Posted invoice unapproved,accounting,Accounting,Critical,status = 'Posted',approval_date IS NULL,"COALESCE(approval_date,'(blank)')",Approval date for posted invoice
+C01,Project budget nonpositive,capital,Capital Projects,High,1,budget <= 0,CAST(budget AS TEXT),Approved budget greater than zero
+C02,Commitments exceed budget,capital,Capital Projects,High,budget > 0,committed > budget,CAST(committed AS TEXT) || ' / ' || CAST(budget AS TEXT),Commitments no greater than budget
+C03,Closed project completion missing,capital,Capital Projects,Medium,status = 'Closed',completion_date IS NULL,"COALESCE(completion_date,'(blank)')",Completion date for closed project
+I01,Policy number missing,insurance,Insurance,Medium,1,policy_number IS NULL,"COALESCE(policy_number,'(blank)')",Policy number assigned
+I02,Active policy expired,insurance,Insurance,Critical,status = 'Active',expiry_date < snapshot_date,expiry_date,Expiry on or after snapshot date
+I03,Coverage limit nonpositive,insurance,Insurance,High,1,coverage_limit <= 0,CAST(coverage_limit AS TEXT),Positive coverage limit

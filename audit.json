@@ -1,0 +1,48 @@
+{
+  "snapshots": [
+    "2026-07-31",
+    "2026-08-31",
+    "2026-09-30",
+    "2026-10-31",
+    "2026-11-30",
+    "2026-12-31"
+  ],
+  "evaluations": 5400,
+  "latest_evaluations": 900,
+  "latest_applicable": 830,
+  "latest_exceptions": 102,
+  "latest_affected_records": 95,
+  "critical_exceptions": 13,
+  "by_rule": {
+    "Invoice number missing": 10,
+    "Invoice amount nonpositive": 10,
+    "Posted invoice unapproved": 6,
+    "Project budget nonpositive": 10,
+    "Commitments exceed budget": 7,
+    "Closed project completion missing": 4,
+    "Policy number missing": 8,
+    "Active policy expired": 3,
+    "Coverage limit nonpositive": 3,
+    "Tenant name missing": 9,
+    "Lease dates reversed": 5,
+    "Executed lease unsigned": 4,
+    "Property classification missing": 11,
+    "Rentable area nonpositive": 9,
+    "Active property certificate missing": 3
+  },
+  "by_function": {
+    "Accounting": 26,
+    "Capital Projects": 21,
+    "Insurance": 14,
+    "Leasing": 18,
+    "Property": 23
+  },
+  "by_snapshot": {
+    "2026-07-31": 260,
+    "2026-08-31": 234,
+    "2026-09-30": 215,
+    "2026-10-31": 179,
+    "2026-11-30": 137,
+    "2026-12-31": 102
+  }
+}
