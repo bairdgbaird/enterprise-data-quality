@@ -1,4 +1,5 @@
 """Build both Tableau files from the local layout template and reporting CSV."""
+
 import csv
 import hashlib
 import io
@@ -25,19 +26,43 @@ def render(template, data):
     root = ET.fromstring(template)
     # ElementTree drops the unused Tableau namespace on parsing.
     root.set("xmlns:user", "http://www.tableausoftware.com/xml/user")
-    reader = csv.DictReader(io.StringIO(data.decode("utf-8"), newline=""))
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8"), newline=""), strict=True)
     schema = root.findall("datasources/datasource/connection/relation/columns/column")
     if reader.fieldnames != [column.get("name") for column in schema]:
         raise ValueError("CSV header differs from the Tableau text connection schema")
     fields = {field: set() for group in CONTROLS.values() for field in group}
+    # The visible month labels and report date are part of the verified template.
+    months = {
+        a.get("key").strip('"') for a in root.findall(".//column[@name='[Snapshot]']/aliases/alias")
+    }
+    if not months:
+        raise ValueError("Missing snapshot aliases")
+    current = max(months)
+    seen = {month: set() for month in months}
     for row in reader:
+        if None in row or None in row.values():
+            raise ValueError(f"Unexpected field count on CSV line {reader.line_num}")
+        snapshot = row["Snapshot"]
+        if snapshot not in months or row["Current Snapshot"] != (
+            "Yes" if snapshot == current else "No"
+        ):
+            raise ValueError(f"Snapshot differs from the template on CSV line {reader.line_num}")
+        if (row["Applicable"], row["Rule Result"]) not in {("1", "0"), ("1", "1"), ("0", "0")}:
+            raise ValueError(f"Invalid rule flags on CSV line {reader.line_num}")
+        key = (row["Record Key"], row["Rule ID"])
+        if not all(v.strip() for v in key) or key in seen[snapshot]:
+            raise ValueError(f"Missing or duplicate record-rule key on CSV line {reader.line_num}")
+        seen[snapshot].add(key)
         for field, values in fields.items():
             value = row[field]
-            if not value or value == "All":
+            if not value.strip() or value == "All":
                 raise ValueError(f"Invalid {field} on CSV line {reader.line_num}")
             values.add(value)
     if not all(fields.values()):
         raise ValueError("No reporting rows")
+
+    if any(keys != seen[current] for keys in seen.values()):
+        raise ValueError("Every month must cover the same record-rule pairs")
 
     # Each parameter list is stored in the source and again on the dashboard.
     # Keep role groups in hierarchy order and sort within each group.

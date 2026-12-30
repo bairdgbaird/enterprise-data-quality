@@ -1,8 +1,10 @@
-# Data Integrity Monitor | Portfolio demonstration
+# Data Integrity Monitor
 
-**Gabriel Baird — synthetic demonstration, not employer data or a reproduction of production rule definitions.**
+**Enterprise data quality and governance | Gabriel Baird**
 
-Enterprise data quality improves when exceptions are visible to the people who own the source data—not just to the reporting team. This project demonstrates a reusable validation contract, exception monitoring, ownership and leadership oversight.
+The December worklist contains **102 exceptions across 95 records**. Why the difference? Invoice record `PROP-018/ACC-018` has a missing invoice number and a nonpositive amount. Its steward sees two issues to resolve on one record.
+
+[Download the packaged Tableau workbook](Synthetic_DIM.twbx) or [review the results](audit.json). All examples, rules and ownership assignments are fictional. The dashboard helps route work to a source owner. Corrections happen in the source system.
 
 ![Independent synthetic dashboard design preview (not a Tableau screenshot)](Synthetic_DIM_Preview.png)
 
@@ -13,7 +15,7 @@ Enterprise data quality improves when exceptions are visible to the people who o
 4. Review the monthly trend, rule counts, function and owner rollups, and the exception worklist. The worklist shows observed and expected values; remediation occurs in a source system, not in the dashboard.
 5. For a quick check, select Finance Director, Accounting and Coastal with Rule focus set to All. Expect 13 exceptions on 11 distinct records. Two exceptions are critical and three rules are flagged. Reset the controls to All to see 102 worklist rows.
 
-The packaged workbook passed local validation in Tableau Desktop 2026.3.3 for macOS. All nine worksheets and six test selections matched the synthetic data. The dashboard is 1200 × 800. Use presentation mode or scroll in shorter windows. The preview above is an independent illustration. The workbook includes an owner chart and a scrollable worklist.
+The packaged workbook passed local validation in Tableau Desktop 2026.3.3 for macOS. All nine worksheets, the default view and six filter selections matched the synthetic data. The dashboard is 1200 × 800. Use presentation mode or scroll in shorter windows. The preview above is an independent illustration. The workbook includes an owner chart and a scrollable worklist.
 
 ## Data architecture
 
@@ -53,16 +55,13 @@ Latest snapshot: 900 evaluations, 830 applicable, 102 exceptions, 95 distinct af
 - `Data/ownership.csv`: fictional assignment and hierarchy map.
 - `Data/rule_catalog.csv`: documented rule metadata, condition, observed and expected value.
 - `validation_rules.sql`: SQLite table definitions and source-specific wide views, generated normalized rule output, reporting enrichment.
-- `generate_data.py`: deterministic data and SQL generation, executes the rules in SQLite and validates the output. Python standard library only. Run `python generate_data.py`.
+- `generate_data.py`: deterministic data and SQL generation, executes the rules in SQLite and validates the output. Python standard library only. Run `python3 generate_data.py`.
 - `workbook_template.xml` holds the Tableau layout, connection schema, calculations and stable sheet IDs. Edit this file to make lasting layout changes.
 - `build_workbook.py` populates both copies of the four control lists from the reporting CSV, writes the standalone XML and packages it with the same CSV.
 - `audit.json`: computed reconciliation of generated results.
 - `Synthetic_DIM_Preview.png`: independently rendered design preview using computed data, not a Tableau screenshot.
 
 For an independent SQL rebuild, create the six tables using the CREATE TABLE statements in validation_rules.sql, import source files and ownership CSV with blank nullable values converted to NULL (secondary_id remains empty for property records), and execute the subsequent CREATE VIEW statements. Alternatively run generate_data.py, which creates the data, runs the SQL, and exports everything in one step. A new rule can be added to a source-specific rule catalog and emitted using the standardized contract; the dashboard rule-name dimension does not require a new chart. The Rule focus parameter is a static demo list and should be refreshed for new rule labels (build_workbook.py regenerates it).
-
-## Suggested portfolio framing
-This is a synthetic implementation of an enterprise data-quality monitoring pattern: separate business-defined validation from reusable visualizations, and connect exceptions to accountable data stewards and leadership oversight. All record identifiers, issue descriptions, people, portfolio assignments and metrics in this demonstration are fictional. It is not a live system, does not reproduce proprietary production rules, and does not implement remediation or access control.
 
 ## Independent verification and production boundaries
 
@@ -74,7 +73,15 @@ python3 build_workbook.py
 python3 -m unittest discover -v
 ```
 
-The seven tests check source rules, ownership, snapshot totals, unique results, workbook contents, control refresh and a clean rebuild. The reference build used CPython 3.13.3 on macOS. The exact-byte test compares the packaged file to the natively tested SHA-256. A different compression library can change ZIP bytes. Recheck the XML and CSV and repeat native validation before treating a changed package as verified. Only the optional `preview.py` illustration needs Matplotlib.
+The nine tests check source rules, ownership, snapshot totals, unique results, workbook contents, control refresh and a clean rebuild. The reference build used CPython 3.13.3 on macOS. The exact-byte test compares the packaged file to the natively tested SHA-256. A different compression library can change ZIP bytes. Recheck the XML and CSV and repeat native validation before treating a changed package as verified. The builder checks row width, rule flags, unique record and rule pairs, and matching populations across the six month-ends. To move to another period, update the template's date labels and the generator together.
+
+Only the optional design illustration requires Matplotlib. To regenerate it in an isolated environment on macOS or Linux, use Python 3.11 or later.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install matplotlib==3.10.8
+.venv/bin/python preview.py
+```
 
 A production service needs source-owner-approved definitions, explicit null handling per field, effective-dated owner assignments, rule versioning, exception SLAs, remediation logging, alert routing, access control and monitoring of rule coverage. The demo does not establish false-negative rates, enforce user entitlements, or implement a workflow for fixing source records. Use a separate compliance review before publishing any real data.
 
