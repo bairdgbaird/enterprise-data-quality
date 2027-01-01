@@ -2,6 +2,8 @@
 
 **Enterprise data quality and governance | Gabriel Baird**
 
+**[Open the interactive Data Integrity Monitor](https://gabrielbaird.com/visualizations/data-integrity-monitor/)** to explore the fictional worklist in your browser.
+
 The December worklist contains **102 exceptions across 95 records**. Why the difference? Invoice record `PROP-018/ACC-018` has a missing invoice number and a nonpositive amount. Its steward sees two issues to resolve on one record.
 
 [Download the packaged Tableau workbook](Synthetic_DIM.twbx) or [review the results](audit.json). All examples, rules and ownership assignments are fictional. The dashboard helps route work to a source owner. Corrections happen in the source system.
@@ -9,7 +11,7 @@ The December worklist contains **102 exceptions across 95 records**. Why the dif
 ![Independent synthetic dashboard design preview (not a Tableau screenshot)](Synthetic_DIM_Preview.png)
 
 ## Open and explore
-1. Open `Synthetic_DIM.twbx` in Tableau Desktop or Tableau Public authoring.
+1. Use the interactive dashboard above or open `Synthetic_DIM.twbx` in Tableau Desktop or Tableau Public authoring.
 2. On the dashboard, change **View as** from All to a fictional steward, manager, or director. This is a simulated role scope, not row-level security.
 3. Select a business function, portfolio, or rule focus. All four parameters apply to all views.
 4. Review the monthly trend, rule counts, function and owner rollups, and the exception worklist. The worklist shows observed and expected values; remediation occurs in a source system, not in the dashboard.
